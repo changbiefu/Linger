@@ -48,9 +48,18 @@ http.createServer((req,res)=>res.end('{"token":"fake"}'))
         print('started',first,run('status'),flush=True)
         assert first in run('status')
         wait_for((home/'opened').exists)
-        assert f'http://127.0.0.1:{port}/ -p org.chromium.webapk.test' in (home/'opened').read_text()
+        launcher=('start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER '
+                  '-f 0x10200000 -n org.chromium.webapk.test/'
+                  'org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity')
+        assert (home/'opened').read_text().splitlines()==[launcher]
         run('quick')
         assert first in run('status')
+        assert (home/'opened').read_text().splitlines()==[launcher,launcher]
+        stub.write_text('#!/bin/sh\necho "$@" >> "$HOME/opened"\n'
+                        'case "$*" in *action.MAIN*) echo "Error: Activity does not exist";; esac\n')
+        run('quick')
+        view=f'start -a android.intent.action.VIEW -d http://127.0.0.1:{port}/ -p org.chromium.webapk.test'
+        assert (home/'opened').read_text().splitlines()==[launcher]*3+[view]
         run('restart')
         t.expect(r'READY (\d+)')
         assert first!=t.match.group(1)
@@ -108,7 +117,7 @@ http.createServer((req,res)=>res.end('{"token":"fake"}'))
         try:
             app.expect('READY')
             app.expect('已发送打开请求')
-            assert (home/'opened').read_text().count('android.intent.action.VIEW')==1
+            assert (home/'opened').read_text().splitlines()==[launcher]
             for action in ['stop','restart']:
                 assert subprocess.run(['bash',str(locked),action],env=env,capture_output=True).returncode!=0
             app.sendcontrol('c')

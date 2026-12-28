@@ -1,6 +1,6 @@
 # Linger
 
-为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.4 供已有酒馆的用户试用。
+为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.5 供已有酒馆的用户试用。
 
 打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，只自动查询版本，不自动安装更新。
 
@@ -18,7 +18,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 
 ## 安装目录
 
-0.1.4 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
+0.1.5 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
 
 ```bash
 curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d205ccedc7fb88645b7ac178ab/install.sh | bash
@@ -40,7 +40,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 适用环境为 Termux 的 Bash、已有依赖的 SillyTavern（按 1.18.0 对接），默认目录为 `~/SillyTavern`，本机 HTTP 端口为 8000。需要 Node.js、curl、flock、awk、grep。缺少 flock 时可在 Termux 中安装 util-linux。
 
 1. 先在原窗口按 Ctrl+C 停止旧酒馆并退出旧菜单。不要卸载 ERALINK，也不要删除酒馆数据。
-2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.4.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
+2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.5.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
 3. 从 Termux 左侧抽屉新建会话。菜单 6 可修改安装目录、端口、WebAPK 包名和从菜单启动后是否自动打开界面。从源码安装时默认使用系统浏览器。Chrome 的 chrome://webapks 页面可查看包名。
 4. 选择 1，等待酒馆就绪。仅在本机访问 /csrf-token 判断就绪，不需要填写模型 API 密钥。
 
@@ -76,6 +76,8 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 
 ## 桌面入口
 
+0.1.5 优先像点桌面图标一样打开 Chrome WebAPK，尽量保留现有页面。只有启动入口明确报错时才改用网址打开。若安卓已回收页面，重新加载仍可能发生。
+
 1. 从菜单按 0 回到命令行，输入 `echo "${TERMUX_APP__APK_RELEASE:-${TERMUX_APK_RELEASE:-UNKNOWN}}"`。
 2. 根据结果安装相同来源的 Termux:Widget。GITHUB 对应 [GitHub Releases](https://github.com/termux/termux-widget/releases/latest) 中的 APK，F_DROID 对应 [F-Droid](https://f-droid.org/packages/com.termux.widget/) 的 Download APK。GOOGLE_PLAY_STORE 可先在小组件中找内置的 Termux 快捷方式。其他结果请先核对来源，避免混装或卸载 Termux。
 3. 打开一次 Termux:Widget。在安卓桌面长按空白处，进入小组件，搜索 Termux，选择单个快捷方式，选 Linger。若只看到列表组件，可添加该组件，刷新后点 Linger。
@@ -100,7 +102,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 python3 tests/setup.py
 python3 tests/test.py
 python3 tests/updates.py
-bash bundle.sh > Linger-0.1.4.sh
+bash bundle.sh > Linger-0.1.5.sh
 bash tests/online.sh
 ```
 

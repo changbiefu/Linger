@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Linger 0.1.4 — one foreground session owns the server and its log.
+# Linger 0.1.5 — one foreground session owns the server and its log.
 umask 077
 state="$HOME/Linger/runtime"
 conf="$HOME/Linger/config"
@@ -58,12 +58,21 @@ occupied() {
     local rc=$?
     [[ $rc != 7 || $code != 000 ]]
 }
+android_start() {
+    output=$(am start "$@" 2>&1) &&
+        [[ $output != *Error:* && $output != *Exception* && $output != *denied* &&
+           $output != *aborted* && $output != *"does not exist"* && $output != *"unable to resolve"* ]]
+}
 open_ui() {
     local output
     if valid_package "$package"; then
         echo "Linger · 酒馆已就绪，正在请求打开 WebAPK…"
-        if output=$(am start -a android.intent.action.VIEW -d "$url" -p "$package" 2>&1) &&
-           [[ $output != *Error:* && $output != *Exception* && $output != *denied* && $output != *aborted* ]]; then
+        # A launcher intent can resume the existing WebAPK without navigating.
+        # Fall back only on a reported failure, never after an accepted launch.
+        local component="$package/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity"
+        if android_start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
+                -f 0x10200000 -n "$component" ||
+           android_start -a android.intent.action.VIEW -d "$url" -p "$package"; then
             echo "Linger · 已发送打开请求。若未跳转，请点原酒馆图标。"
             return 0
         fi
@@ -180,7 +189,7 @@ settings() {
     esac
 }
 # Version checks only run from interactive menus. Never source downloaded metadata.
-version=0.1.4
+version=0.1.5
 installer=https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh
 release=https://raw.githubusercontent.com/SillyTavern/SillyTavern/release/package.json
 semver='^(0|[1-9][0-9]{0,7})\.(0|[1-9][0-9]{0,7})\.(0|[1-9][0-9]{0,7})$'
