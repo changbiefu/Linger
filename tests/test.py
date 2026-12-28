@@ -24,7 +24,7 @@ const port = +process.argv[process.argv.indexOf('--port')+1];
 http.createServer((req,res)=>res.end('{"token":"fake"}'))
 .listen(port,'127.0.0.1',()=>console.log('READY',process.pid));
 """)
-    cfg=home/'.config/linger'
+    cfg=home/'Linger/config'
     cfg.mkdir(parents=True)
     with socket.socket() as s:
         s.bind(('127.0.0.1',0))

@@ -1,8 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Linger 0.1.0 — one foreground session owns the server and its log.
+# Linger 0.1.1 — one foreground session owns the server and its log.
 umask 077
-state="$HOME/.local/state/linger"
-conf="$HOME/.config/linger"
+state="$HOME/Linger/runtime"
+conf="$HOME/Linger/config"
 mkdir -p "$state" "$conf" || exit 1
 for dep in node curl flock; do
     command -v "$dep" >/dev/null || { echo "缺少 $dep，请先安装 nodejs、curl、util-linux。"; exit 1; }
@@ -166,7 +166,7 @@ settings() {
 menu() {
     local choice
     while load_settings; do
-        printf '\n\033[36m  L I N G E R   ·   0.1.0\033[0m\n  '
+        printf '\n\033[36m  L I N G E R   ·   0.1.1\033[0m\n  '
         status
         printf '\n  1  启动酒馆     2  停止\n  3  重启         4  刷新状态\n  5  打开酒馆     6  设置\n  0  返回命令行\n\n'
         read -rp '  › ' choice || return 0
