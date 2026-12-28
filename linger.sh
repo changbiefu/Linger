@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Linger 0.1.2 — one foreground session owns the server and its log.
+# Linger 0.1.3 — one foreground session owns the server and its log.
 umask 077
 state="$HOME/Linger/runtime"
 conf="$HOME/Linger/config"
@@ -60,13 +60,17 @@ occupied() {
 }
 open_ui() {
     local output
-    if valid_package "$package" &&
-       output=$(am start -a android.intent.action.VIEW -d "$url" -p "$package" 2>&1) &&
-       [[ $output != *Error:* && $output != *Exception* ]]; then
-        return 0
+    if valid_package "$package"; then
+        echo "Linger · 酒馆已就绪，正在请求打开 WebAPK…"
+        if output=$(am start -a android.intent.action.VIEW -d "$url" -p "$package" 2>&1) &&
+           [[ $output != *Error:* && $output != *Exception* && $output != *denied* && $output != *aborted* ]]; then
+            echo "Linger · 已发送打开请求。若未跳转，请点原酒馆图标。"
+            return 0
+        fi
+        printf 'Linger · WebAPK 调用失败：%.240s\n' "$output"
     fi
-    echo "使用系统浏览器打开 $url"
-    termux-open-url "$url" || echo "请点桌面的 SillyTavern 图标。"
+    echo "Linger · 使用系统浏览器打开 $url"
+    termux-open-url "$url" || echo "Linger · 请点桌面的 SillyTavern 图标。"
 }
 status() {
     if owned; then
@@ -96,16 +100,26 @@ control() (
     fi
     echo "已请求$([[ $1 == restart ]] && echo 重启 || echo 停止)，请看原日志窗口。"
 )
+# Only the owning session starts this helper. It may open a local URL, never
+# signal a process. Android may hide /proc entries even for a healthy server.
+current_launch() {
+    local child_pid started nonce bound_port
+    [[ -s $state/child ]] &&
+        read -r child_pid started nonce bound_port < "$state/child" &&
+        [[ $nonce == "$1" && $bound_port == "$port" && ! -f $state/request.$1 ]]
+}
 wait_ui() {
     local token=$1 deadline=$((SECONDS+90))
+    echo 'Linger · 等待酒馆就绪…'
     while (( SECONDS < deadline )); do
-        if owned && [[ $tag == "$token" ]] && ready && owned && [[ $tag == "$token" && ! -f $state/request.$token ]]; then
+        if current_launch "$token" && ready; then
+            current_launch "$token" || return
             open_ui
             return
         fi
         sleep 1
     done
-    echo '等待酒馆超过 90 秒，请检查日志或手动打开。'
+    echo 'Linger · 90 秒内未确认就绪，请检查日志或手动打开。'
 }
 serve() (
     exec 9>"$state/owner.lock" || exit 1
@@ -125,8 +139,10 @@ serve() (
         helper=''
         echo "Linger · $url   Ctrl+C 停止 · 新会话可重启"
         if [[ $auto == on || $1 == quick ]]; then
-            wait_ui "$token" 9>&- &
+            wait_ui "$token" 9>&- <&0 &
             helper=$!
+        else
+            echo 'Linger · 自动打开已关闭，可在菜单 6 → 4 开启。'
         fi
         # Synchronous exec keeps node in the terminal foreground process group.
         (
@@ -166,7 +182,7 @@ settings() {
 menu() {
     local choice
     while load_settings; do
-        printf '\n\033[36m  L I N G E R   ·   0.1.2\033[0m\n  '
+        printf '\n\033[36m  L I N G E R   ·   0.1.3\033[0m\n  '
         status
         printf '\n  1  启动酒馆     2  停止\n  3  重启         4  刷新状态\n  5  打开酒馆     6  设置\n  0  返回命令行\n\n'
         read -rp '  › ' choice || return 0

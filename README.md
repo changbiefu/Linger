@@ -1,6 +1,6 @@
 # Linger
 
-为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.2 供已有酒馆的用户试用。
+为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.3 供已有酒馆的用户试用。
 
 打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，不自动下载更新。
 
@@ -18,7 +18,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 
 ## 安装目录
 
-0.1.2 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
+0.1.3 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
 
 ```bash
 curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d205ccedc7fb88645b7ac178ab/install.sh | bash
@@ -40,7 +40,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 适用环境为 Termux 的 Bash、已有依赖的 SillyTavern（按 1.18.0 对接），默认目录为 `~/SillyTavern`，本机 HTTP 端口为 8000。需要 Node.js、curl、flock、awk、grep。缺少 flock 时可在 Termux 中安装 util-linux。
 
 1. 先在原窗口按 Ctrl+C 停止旧酒馆并退出旧菜单。不要卸载 ERALINK，也不要删除酒馆数据。
-2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.2.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
+2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.3.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
 3. 从 Termux 左侧抽屉新建会话。菜单 6 可修改安装目录、端口、WebAPK 包名和从菜单启动后是否自动打开界面。从源码安装时默认使用系统浏览器。Chrome 的 chrome://webapks 页面可查看包名。
 4. 选择 1，等待酒馆就绪。仅在本机访问 /csrf-token 判断就绪，不需要填写模型 API 密钥。
 
@@ -68,6 +68,8 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 
 首次测试先用菜单启动一次，确认本机端口、包名和 Chrome 已安装的起始地址一致。桌面入口始终尝试打开界面。若安卓限制自动跳转，可手动点原酒馆图标。默认浏览器只是备用入口，可能显示地址栏。桌面入口在部分设备可能需要先点 Termux 通知。
 
+若出现酒馆日志却没有跳转，请留意最后的「Linger ·」提示。等待就绪表示仍在检查本地服务，调用失败会显示错误摘要并尝试默认浏览器。「已发送打开请求」只表示命令已发出，安卓未必将窗口带到前台。此时直接点原酒馆图标即可，无需重启或重复点快捷方式。版本 0.1.3 将界面跳转和进程控制的检查分开，系统限制访问进程信息时仍可尝试自动打开。
+
 ## 范围与恢复
 
 - 仅管理自己启动且通过进程身份检查的单个实例。其他启动器已启动的服务只允许打开。系统若限制读取自身进程信息，跨窗口控制可能不可用。请使用原窗口 Ctrl+C。
@@ -82,7 +84,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 ```sh
 python3 tests/setup.py
 python3 tests/test.py
-bash bundle.sh > Linger-0.1.2.sh
+bash bundle.sh > Linger-0.1.3.sh
 bash tests/online.sh
 ```
 

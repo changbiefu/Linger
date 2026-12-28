@@ -94,3 +94,22 @@ http.createServer((req,res)=>res.end('{"token":"fake"}'))
         blocker.listen()
         assert '占用' in run('start',ok=False)
     print('PASS: desktop quick, browser fallback, occupied port')
+    # Both startup routes should open the UI even if ownership probes fail.
+    # Stop/restart from such a session must still be refused.
+    locked=home/'restricted.sh'
+    locked.write_text(pathlib.Path(script).read_text().replace('owned() {','owned() { return 1;'))
+    stub.write_text('#!/bin/sh\necho "$@" >> "$HOME/opened"\n')
+    for mode in ['start','quick']:
+        (home/'opened').unlink(missing_ok=True)
+        app=pexpect.spawn('bash',[str(locked),mode],env=env,encoding='utf8',timeout=8)
+        try:
+            app.expect('READY')
+            app.expect('已发送打开请求')
+            assert (home/'opened').read_text().count('android.intent.action.VIEW')==1
+            for action in ['stop','restart']:
+                assert subprocess.run(['bash',str(locked),action],env=env,capture_output=True).returncode!=0
+            app.sendcontrol('c')
+            app.expect(pexpect.EOF)
+        finally:
+            app.close(force=True)
+    print('PASS: menu start and shortcut with restricted process information')
