@@ -1,6 +1,6 @@
 # Linger
 
-为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.1 供已有酒馆的用户试用。
+为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.2 供已有酒馆的用户试用。
 
 打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，不自动下载更新。
 
@@ -16,9 +16,13 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 
 可在首次安装时将自己的 WebAPK 包名放在命令末尾的 `bash -s -- 包名` 中（替换原来的 `bash`），也可安装后在菜单 6 设置。请勿将个人配置提交到仓库。
 
-## 从 0.1.0 迁移
+## 安装目录
 
-先停止酒馆，在所有旧 Linger 菜单中按 0 退出。运行上方更新命令，看到“旧版专属文件清理完成”后再打开新会话。无需卸载 ERALINK，也无需再输入 WebAPK 包名。
+0.1.2 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
+
+```bash
+curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d205ccedc7fb88645b7ac178ab/install.sh | bash
+```
 
 | 位置 | 内容 |
 | --- | --- |
@@ -29,14 +33,14 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 
 两个外部入口仍保留在 Termux 的固定位置。共享的 `~/.bashrc` 负责新会话菜单，`~/.shortcuts/Linger` 供另行安装的 Termux:Widget 使用。原来的 ERALINK 程序目录不会被删除。
 
-安装器校验旧版程序，先在临时目录保存并读回设置与备份，再切换两个入口并检查内容。最后只清理 `~/.local/share/linger`、`~/.local/state/linger`、`~/.config/linger` 下已识别且内容未变化的旧文件，以及此次迁移涉及的空目录。未识别的内容原样保留。若旧程序被修改、酒馆还在运行或目标路径已有其他内容，先处理提示，不要手动删除旧目录。切换中断后可以重跑同一命令。旧开屏备份可能含个人环境设置，不要公开分享。
+开屏备份可能含个人环境设置，不要公开分享。
 
 ## 环境与其他安装方式
 
 适用环境为 Termux 的 Bash、已有依赖的 SillyTavern（按 1.18.0 对接），默认目录为 `~/SillyTavern`，本机 HTTP 端口为 8000。需要 Node.js、curl、flock、awk、grep。缺少 flock 时可在 Termux 中安装 util-linux。
 
 1. 先在原窗口按 Ctrl+C 停止旧酒馆并退出旧菜单。不要卸载 ERALINK，也不要删除酒馆数据。
-2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.1.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
+2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.2.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
 3. 从 Termux 左侧抽屉新建会话。菜单 6 可修改安装目录、端口、WebAPK 包名和从菜单启动后是否自动打开界面。从源码安装时默认使用系统浏览器。Chrome 的 chrome://webapks 页面可查看包名。
 4. 选择 1，等待酒馆就绪。仅在本机访问 /csrf-token 判断就绪，不需要填写模型 API 密钥。
 
@@ -57,7 +61,10 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 
 ## 桌面入口
 
-安装与 Termux 签名来源匹配的 [Termux:Widget](https://github.com/termux/termux-widget)。长按桌面空白处，打开小组件，找到 Termux:Widget 的 Termux shortcut，选 Linger。安装器生成的是 ~/.shortcuts/Linger，前台终端保留酒馆输出。请保留已有的 SillyTavern 图标。
+1. 从菜单按 0 回到命令行，输入 `echo "$TERMUX_APK_RELEASE"`。
+2. 根据结果安装相同来源的 Termux:Widget。GITHUB 对应 [GitHub Releases](https://github.com/termux/termux-widget/releases/latest) 中的 APK，F_DROID 对应 [F-Droid](https://f-droid.org/packages/com.termux.widget/) 的 Download APK。GOOGLE_PLAY_STORE 可先在小组件中找内置的 Termux 快捷方式。其他结果请先核对来源，避免混装或卸载 Termux。
+3. 打开一次 Termux:Widget。在安卓桌面长按空白处，进入小组件，搜索 Termux，选择单个快捷方式，选 Linger。若只看到列表组件，可添加该组件，刷新后点 Linger。
+4. 安装器已生成 ~/.shortcuts/Linger，点击后以终端前台会话启动，保留原生日志。请保留已有的 SillyTavern 图标。
 
 首次测试先用菜单启动一次，确认本机端口、包名和 Chrome 已安装的起始地址一致。桌面入口始终尝试打开界面。若安卓限制自动跳转，可手动点原酒馆图标。默认浏览器只是备用入口，可能显示地址栏。桌面入口在部分设备可能需要先点 Termux 通知。
 
@@ -75,10 +82,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 ```sh
 python3 tests/setup.py
 python3 tests/test.py
-bash bundle.sh > Linger-0.1.1.sh
-# 使用旧版源码副本测试迁移
-git archive 495249a73819c2e29f9b61bcf375415d58a18d02 linger.sh setup.cjs | (mkdir -p /tmp/linger-010 && tar -x -C /tmp/linger-010)
-python3 tests/migration.py /tmp/linger-010
+bash bundle.sh > Linger-0.1.2.sh
 bash tests/online.sh
 ```
 
