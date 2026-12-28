@@ -4,7 +4,7 @@
 install_linger() (
     set -eu
     umask 077
-    local rev=495249a73819c2e29f9b61bcf375415d58a18d02
+    local rev=d6744fe0254b2fe0e02a550429450a0bc7977853
     local origin="https://raw.githubusercontent.com/changbiefu/Linger/$rev"
     local stage name
     for name in node curl flock awk grep sha256sum; do
@@ -16,13 +16,13 @@ install_linger() (
     stage=$(mktemp -d "$HOME/.linger-update.XXXXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
     cd "$stage"
-    echo '正在下载 Linger 0.1.0 …'
+    echo '正在下载 Linger 0.1.1 …'
     for name in linger.sh setup.cjs; do
         curl -qfsSL --proto '=https' --connect-timeout 12 --max-time 60 --retry 2 "$origin/$name" -o "$name"
     done
     sha256sum -c <<'CHECKSUMS'
-fa88c2527dc244207040b9b2929ad0583dd7b85dd6e309a4626028ff37aa7880  linger.sh
-e869a7ce973c30371d01b1f884b2a3d3e52a08018f90c87fe6e724af57526743  setup.cjs
+06ac222b4b627b4ec54b493f6a971d3e9540a0b02713f79e97b72f00d3f37da2  linger.sh
+bdbd5237e5ae9b62f84a5911b3faa717f435fb7a8aa9ab5423a4097dc40373d0  setup.cjs
 CHECKSUMS
     LINGER_WEBAPK="${1:-}" node setup.cjs
 )
