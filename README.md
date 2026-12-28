@@ -1,8 +1,8 @@
 # Linger
 
-为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.3 供已有酒馆的用户试用。
+为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.4 供已有酒馆的用户试用。
 
-打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，不自动下载更新。
+打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，只自动查询版本，不自动安装更新。
 
 ## 一键安装与更新
 
@@ -18,7 +18,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh 
 
 ## 安装目录
 
-0.1.3 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
+0.1.4 支持全新安装或从已完成安装的 0.1.1 更新。仍使用分散目录的 0.1.0 用户需先完成 [0.1.1 更新](https://github.com/changbiefu/Linger/tree/b8009ac0d13427d205ccedc7fb88645b7ac178ab)，对应安装命令如下。已使用 ~/Linger 的用户跳过此步。
 
 ```bash
 curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d205ccedc7fb88645b7ac178ab/install.sh | bash
@@ -40,11 +40,26 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 适用环境为 Termux 的 Bash、已有依赖的 SillyTavern（按 1.18.0 对接），默认目录为 `~/SillyTavern`，本机 HTTP 端口为 8000。需要 Node.js、curl、flock、awk、grep。缺少 flock 时可在 Termux 中安装 util-linux。
 
 1. 先在原窗口按 Ctrl+C 停止旧酒馆并退出旧菜单。不要卸载 ERALINK，也不要删除酒馆数据。
-2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.3.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
+2. 从源码安装时请将仓库放在其他位置（例如 ~/src/Linger），保留 ~/Linger 作为安装目录。在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.4.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
 3. 从 Termux 左侧抽屉新建会话。菜单 6 可修改安装目录、端口、WebAPK 包名和从菜单启动后是否自动打开界面。从源码安装时默认使用系统浏览器。Chrome 的 chrome://webapks 页面可查看包名。
 4. 选择 1，等待酒馆就绪。仅在本机访问 /csrf-token 判断就绪，不需要填写模型 API 密钥。
 
 安装器将启动代码加入 ~/.bashrc。可识别的 ERALINK 2.0.4 标记段会替换为 Linger 入口，其他内容保留，原文备份到 ~/Linger/backups/original。识别不了的旧配置会中止安装。原有会话不会自动刷新，重新切回已有的日志会话也不会弹菜单。若使用 Zsh 或登录脚本未读取 ~/.bashrc，可在命令行运行 `bash ~/Linger/linger.sh`。
+
+## 更新管理（菜单 7）
+
+主菜单显示本地版本。有较新版本时显示箭头。首次进入菜单和上次检查成功满 72 小时后，Linger 会在后台向 GitHub 查询两个版本，结束后退出。按 4 重绘菜单即可看到结果。离线时保留上次结果，没有箭头也可能是尚未查到新版。桌面快捷入口不查更新。
+
+| 按键 | 功能 |
+| --- | --- |
+| 7 → 1 | 立即联网检查两项，跳过缓存，不安装 |
+| 7 → 2 | 更新酒馆。选 1 先备份再更新，选 2 直接更新，其他键取消 |
+| 7 → 3 | 更新 Linger。输入 y 确认，安装成功后重新进入菜单 |
+| 7 → 0 | 返回主菜单 |
+
+更新前请等消息保存，停止酒馆。Linger 更新使用本仓库 main 上的安装器，保留已有设置。酒馆更新要求已安装 git 和 npm，使用官方 HTTPS 来源的 release 分支，只允许快进合并。有本地改动、历史分叉或端口占用时停止，不强制覆盖。源码合并后运行 npm install --no-save --no-audit --no-fund。若依赖安装失败，再选 7 → 2 可重试，不自动回滚。
+
+备份需要 tar 和足够空间。压缩包保存在 ~/Linger/backups/st-*.tar.gz，包含默认 data 目录和 config.yaml，可能含密钥和聊天内容，请勿公开。自定义数据路径、外部链接指向的内容、源码及其他目录不在备份范围内。
 
 ## 停止与重启
 
@@ -75,7 +90,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 - 仅管理自己启动且通过进程身份检查的单个实例。其他启动器已启动的服务只允许打开。系统若限制读取自身进程信息，跨窗口控制可能不可用。请使用原窗口 Ctrl+C。
 - 沿用旧启动器的 4096 MiB Node 老生代上限。通过命令行传入端口并关闭酒馆自身自动打开浏览器的行为，不改 config.yaml。自定义 HTTPS、登录验证或非标准路径可能导致就绪探测超时。90 秒后停止等待，酒馆继续运行。
 - 恢复原开屏前先停止酒馆，在命令行运行 `node ~/Linger/setup.cjs undo`。恢复会移除由本版本生成且未改动的快捷脚本，保留 Linger 设置与程序。安装后若编辑过 ~/.bashrc，自动恢复会拒绝覆盖，请对照备份手动合并。桌面图标可手动移除。
-- 本版没有安装、更新、删除酒馆或清理数据的功能。不会自动修改旧启动器目录。
+- 本版只更新已有酒馆，不安装新酒馆、不删除酒馆或清理数据。不会自动修改旧启动器目录。
 
 ## 开发验证
 
@@ -84,7 +99,8 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 ```sh
 python3 tests/setup.py
 python3 tests/test.py
-bash bundle.sh > Linger-0.1.3.sh
+python3 tests/updates.py
+bash bundle.sh > Linger-0.1.4.sh
 bash tests/online.sh
 ```
 

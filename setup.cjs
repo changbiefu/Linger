@@ -1,4 +1,4 @@
-// Linger 0.1.3 · all paths except the two Termux entry points live under ~/Linger.
+// Linger 0.1.4 · all paths except the two Termux entry points live under ~/Linger.
 const fs = require('node:fs');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
@@ -104,7 +104,7 @@ function main() {
     check(spawnSync('bash',['-c','command -v '+name]).status===0,'缺少 '+name);
   }
   const source=fs.readFileSync(path.join(__dirname,'linger.sh'));
-  check(source.includes('Linger 0.1.3') && spawnSync('bash',['-n'],{input:source}).status===0,'启动脚本不完整。');
+  check(source.includes('Linger 0.1.4') && spawnSync('bash',['-n'],{input:source}).status===0,'启动脚本不完整。');
   const pkg=process.env.LINGER_WEBAPK || '';
   check(!pkg || /^org\.chromium\.webapk\.[a-zA-Z0-9_]+$/.test(pkg),'WebAPK 包名无效');
   if(existing && stat(backup('previous'))) activate();
@@ -153,7 +153,7 @@ function main() {
     activate();
   }
   if(pkg && !stat(base('config/package'))) write(base('config/package'),pkg+'\n');
-  console.log('Linger 0.1.3 已安装到 ~/Linger。请退出旧菜单，新建 Termux 会话。');
+  console.log('Linger 0.1.4 已安装到 ~/Linger。请退出旧菜单，新建 Termux 会话。');
   console.log('恢复原开屏：node ~/Linger/setup.cjs undo');
 }
 try { main(); } catch(e) { console.error(e.message); process.exitCode=1; }

@@ -26,6 +26,9 @@ http.createServer((req,res)=>res.end('{"token":"fake"}'))
 """)
     cfg=home/'Linger/config'
     cfg.mkdir(parents=True)
+    runtime=home/"Linger/runtime"
+    runtime.mkdir()
+    (runtime/"checked").write_text(str(int(time.time())))
     with socket.socket() as s:
         s.bind(('127.0.0.1',0))
         port=s.getsockname()[1]
