@@ -1,2 +1,54 @@
 # Linger
-为 Termux 设计的轻量级 SillyTavern 启动器
+
+为 Termux 设计的轻量级 SillyTavern 启动器。v0.1.0 供已有酒馆的用户试用。
+
+打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，不自动下载更新。
+
+## 安装
+
+适用环境为 Termux 的 Bash、已有依赖的 SillyTavern（按 1.18.0 对接），默认目录为 `~/SillyTavern`，本机 HTTP 端口为 8000。需要 Node.js、curl、flock、awk、grep。缺少 flock 时可在 Termux 中安装 util-linux。
+
+1. 先在原窗口按 Ctrl+C 停止旧酒馆并退出旧菜单。不要卸载 ERALINK，也不要删除酒馆数据。
+2. 在仓库目录执行 `node setup.cjs`。如拿到独立的离线安装包，改用 `bash ~/storage/downloads/Linger-0.1.0.sh` 即可，无需两次安装。下载目录不可访问时先运行 `termux-setup-storage` 并按手机提示授权。
+3. 从 Termux 左侧抽屉新建会话。菜单 6 可修改安装目录、端口、WebAPK 包名和从菜单启动后是否自动打开界面。从源码安装时默认使用系统浏览器。Chrome 的 chrome://webapks 页面可查看包名。
+4. 选择 1，等待酒馆就绪。仅在本机访问 /csrf-token 判断就绪，不需要填写模型 API 密钥。
+
+安装器将启动代码加入 ~/.bashrc。可识别的 ERALINK 2.0.4 标记段会替换为 Linger 入口，其他内容保留，原文备份到 ~/.local/share/linger/original。识别不了的旧配置会中止安装。原有会话不会自动刷新，重新切回已有的日志会话也不会弹菜单。若使用 Zsh 或登录脚本未读取 ~/.bashrc，可在命令行运行 `bash ~/.local/share/linger/linger.sh`。
+
+## 停止与重启
+
+| 操作 | 效果 |
+| --- | --- |
+| 日志窗口按 Ctrl+C（Termux 可用音量下键加 C） | 停止酒馆。菜单入口回到菜单，桌面入口结束快捷任务 |
+| 左侧抽屉 → New session → 2 | 另一窗口请求停止，让原窗口退出酒馆 |
+| 左侧抽屉 → New session → 3 | 请求原窗口先停止再拉起，继续在原窗口看日志 |
+| 4 / 5 / 6 | 刷新状态 / 打开已就绪的酒馆 / 设置 |
+| 0 | 退出当前菜单，进入命令行，不停止其他会话 |
+| 1 或重复点击桌面图标 | 已就绪则直接打开，启动中则提示等待 |
+
+停止前请等回复生成并保存完成。停止与重启请求通过 SIGTERM 通知酒馆，不会强制杀进程。若酒馆未退出，请看原始终端。命令行同样支持 `bash ~/.local/share/linger/linger.sh status`，末尾可换成 start、quick、stop、restart、menu。
+
+## 桌面入口
+
+安装与 Termux 签名来源匹配的 [Termux:Widget](https://github.com/termux/termux-widget)。长按桌面空白处，打开小组件，找到 Termux:Widget 的 Termux shortcut，选 Linger。安装器生成的是 ~/.shortcuts/Linger，前台终端保留酒馆输出。请保留已有的 SillyTavern 图标。
+
+首次测试先用菜单启动一次，确认本机端口、包名和 Chrome 已安装的起始地址一致。桌面入口始终尝试打开界面。若安卓限制自动跳转，可手动点原酒馆图标。默认浏览器只是备用入口，可能显示地址栏。桌面入口在部分设备可能需要先点 Termux 通知。
+
+## 范围与恢复
+
+- 仅管理自己启动且通过进程身份检查的单个实例。其他启动器已启动的服务只允许打开。系统若限制读取自身进程信息，跨窗口控制可能不可用。请使用原窗口 Ctrl+C。
+- 沿用旧启动器的 4096 MiB Node 老生代上限。通过命令行传入端口并关闭酒馆自身自动打开浏览器的行为，不改 config.yaml。自定义 HTTPS、登录验证或非标准路径可能导致就绪探测超时。90 秒后停止等待，酒馆继续运行。
+- 恢复原开屏前先停止酒馆，在命令行运行 `node ~/.local/share/linger/setup.cjs undo`。恢复会移除由本版本生成且未改动的快捷脚本，保留 Linger 设置与程序。安装后若编辑过 ~/.bashrc，自动恢复会拒绝覆盖，请对照备份手动合并。桌面图标可手动移除。
+- 本版没有安装、更新、删除酒馆或清理数据的功能。不会自动修改旧启动器目录。
+
+## 开发验证
+
+在 Linux 上使用 Node.js、Bash、curl、util-linux 和 Python 3（含 pexpect）执行：
+
+```sh
+python3 tests/setup.py
+python3 tests/test.py
+bash bundle.sh > Linger-0.1.0.sh
+```
+
+测试使用临时 HOME、模拟 HTTP 服务、模拟安卓命令及伪终端。可给 bundle.sh 传入本机 WebAPK 包名生成个人安装包。请勿将个人安装包加入仓库。安卓实机验收需分别测试首次启动、重复点按、跨会话重启、Ctrl+C、桌面启动和恢复。
