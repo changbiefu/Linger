@@ -61,7 +61,7 @@ curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/b8009ac0d13427d2
 
 ## 桌面入口
 
-1. 从菜单按 0 回到命令行，输入 `echo "$TERMUX_APK_RELEASE"`。
+1. 从菜单按 0 回到命令行，输入 `echo "${TERMUX_APP__APK_RELEASE:-${TERMUX_APK_RELEASE:-UNKNOWN}}"`。
 2. 根据结果安装相同来源的 Termux:Widget。GITHUB 对应 [GitHub Releases](https://github.com/termux/termux-widget/releases/latest) 中的 APK，F_DROID 对应 [F-Droid](https://f-droid.org/packages/com.termux.widget/) 的 Download APK。GOOGLE_PLAY_STORE 可先在小组件中找内置的 Termux 快捷方式。其他结果请先核对来源，避免混装或卸载 Termux。
 3. 打开一次 Termux:Widget。在安卓桌面长按空白处，进入小组件，搜索 Termux，选择单个快捷方式，选 Linger。若只看到列表组件，可添加该组件，刷新后点 Linger。
 4. 安装器已生成 ~/.shortcuts/Linger，点击后以终端前台会话启动，保留原生日志。请保留已有的 SillyTavern 图标。
