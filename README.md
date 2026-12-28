@@ -4,7 +4,19 @@
 
 打开新的交互式 Bash 会话进入菜单。桌面快捷方式跳过菜单，前台运行酒馆，等本地服务就绪后打开聊天界面。切回 Termux 即可查看原始日志。Linger 不额外保存日志，不启动管理服务器，不自动下载更新。
 
-## 安装
+## 一键安装与更新
+
+已有酒馆的用户先停止酒馆，退出旧菜单，在 Termux 命令行粘贴下面一行。无需 GitHub 登录或共享存储权限。
+
+```bash
+curl -qfsSL https://raw.githubusercontent.com/changbiefu/Linger/main/install.sh | bash
+```
+
+再次执行同一条命令可安装当前发布的启动器版本，已有的目录、端口、WebAPK 包名和自动打开设置会保留。不会升级酒馆。安装入口锁定已测试的源码提交，下载到临时目录，在执行安装前核对两个文件的 SHA-256。需要能直接访问 raw.githubusercontent.com。若未显示安装成功提示，请先检查下载报错。
+
+可在首次安装时将自己的 WebAPK 包名放在命令末尾的 `bash -s -- 包名` 中（替换原来的 `bash`），也可安装后在菜单 6 设置。请勿将个人配置提交到仓库。
+
+## 环境与其他安装方式
 
 适用环境为 Termux 的 Bash、已有依赖的 SillyTavern（按 1.18.0 对接），默认目录为 `~/SillyTavern`，本机 HTTP 端口为 8000。需要 Node.js、curl、flock、awk、grep。缺少 flock 时可在 Termux 中安装 util-linux。
 
